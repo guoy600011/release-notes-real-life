@@ -28,6 +28,13 @@ if (LINE.length < 1 || LINE.length > 160) {
   throw new Error(`changelog line is ${LINE.length} characters; allowed 1-160`);
 }
 
+// The gate also rejects whitespace-only text and wants exactly one
+// line, which a length check alone does not catch: a single space
+// passes it, and so does a line with a newline smuggled inside.
+if (LINE.trim().length === 0 || LINE.includes("\n") || LINE.includes("\r")) {
+  throw new Error("line must be a single non-blank line");
+}
+
 function main(): void {
   const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
   mkdirSync(outDir, { recursive: true });
